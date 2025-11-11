@@ -1,0 +1,436 @@
+---
+title: "Intro to probability - Solutions"
+author: "Week 2 Intro to probability"
+date: "Epidemiology and Biostatistics Using R"
+
+fontsize: 11pt
+geometry: margin=1in
+output: pdf_document
+---
+		
+\begin{small} 
+		
+\textbf{Problem set policies.} \textit{Please provide concise, clear answers for each question. Note that only writing the result of a calculation (e.g., "SD = 3.3") without explanation is not sufficient. For problems involving \emph{\textsf{R}}, include the code in your solution, along with any plots.}
+		
+\textit{Please submit your problem set via Canvas as a PDF, along with the R Markdown source file.} 
+		
+		\textit{We encourage you to discuss problems with other students (and, of course, with the course head and the TFs), but you must write your final answer in your own words. Solutions prepared "in committee" are not acceptable. If you do collaborate with classmates on a problem, please list your collaborators on your solution.}
+		
+\end{small}
+
+### Problem 1.
+
+Let $X$ be a random variable with the following probability mass function:
+
+\begin{center}
+\begin{tabular}{c|cccc}
+$X = x$ & 0 & 1 & 2 & 3\\\hline
+$P(X=x)$ & 0.10 & 0.20 & 0.30 & 0.40\\
+\end{tabular}
+\end{center}
+
+a) Find $P(X\geq 2)$.
+
+    \color{red}
+    
+    \[P(X \geq 2) = P(X = 2) + P(X = 3) = 0.30 + 0.40 = 0.70 \]
+    
+    \color{black}
+
+b) Find $P(X \geq 2|X\geq 1)$.
+
+    \color{red}
+    
+    \[P(X \geq 2|X\geq 1) = \frac{P(X \geq 2, X \geq 1)}{P(X \geq 1)} = \frac{P(X \geq 2)}{P(X \geq 1)} = \dfrac{0.70}{0.20 + 0.30 + 0.40} = 0.776 \]
+    
+    \color{black}
+
+c) Find $E(X)$.
+
+    \color{red}
+    
+    \[E(X) = \sum P(X = x_i)x_i = (0.10)(0) + (0.20)(1) + (0.30)(2) + (0.40)(3) = 2\]
+    
+    \color{black}
+
+```{r}
+#use r as a calculator
+x.i = 0:3
+p.x = c(0.10, 0.20, 0.30, 0.40)
+e.x = sum(x.i*p.x); e.x
+```
+
+
+d) Find $\text{Var(X)}$.
+
+    \color{red}
+    
+    \[\text{Var}(X)= \sum P(X=x_i)(x_i-\mu)^2 = (0.10)(0-2)^2 + \cdots + (0.40)(4 - 2)^2 = 1\]
+    
+    \color{black}
+    
+```{r}
+#use r as a calculator
+dev = (x.i - e.x)
+var.x = sum(p.x*dev^2); var.x
+```
+    
+
+
+### Problem 2.
+
+According to data from the CDC, about 37.1\% of adults (individuals 18 years of age or older) in the United States and 57.9\% of children (individuals between 6 months and 17 years of age) in the United States received a flu vaccine during the 2017-2018 flu season. 
+
+a) Consider a random sample of 50 adults. 
+
+    i. Calculate the probability that exactly 20 adults received a flu vaccine.
+    
+        \textcolor{red}{The probability that exactly 20 out of 50 adults received a flu vaccine is 0.105.}
+    
+```{r}
+dbinom(20, 50, 0.371)
+```
+    
+    ii. Calculate the probability that exactly 30 adults did not receive a flu vaccine.
+    
+        \textcolor{red}{This is equivalent to the probability that exactly 20 out of 50 randomly sampled adults received a flu vaccine, which was calculated above as 0.105. Alternatively, use \textsf{R} to confirm:}
+        
+```{r}
+dbinom(30, 50, 1 - 0.371)
+```
+
+b) Consider a random sample of 20 children.
+
+    i. What is the probability that at most 10 children received a flu vaccine?
+    
+        \textcolor{red}{This probability asks for "at most 10", which equals the probabilities that either 0, 1, 2, ... or 10 children received a flu vaccine out of 20 children. The probability that at most 10 children out of 20 randomly sampled children received a flu vaccine is 0.310.}
+      
+```{r}
+pbinom(10, 20, 0.579)
+```
+      
+
+    ii. What is the probability that at least 11 children received a flu vaccine?
+
+        \textcolor{red}{This probability asks for "at least 11", which equals the probabilities that either 11, 12, 13, ... or 20 children received a flu vaccine out of 20 children. The probability that at least 11 children out of 20 randomly sampled children received a flu vaccine is 0.690. Note that the event of "at least 11" is the complement of "at most 10".}
+        
+```{r}
+pbinom(10, 20, 0.579, lower.tail = FALSE)
+1 - pbinom(10, 20, 0.579)
+```
+
+c) State two assumptions you needed to make in order to answer parts a) and b). Briefly comment on the extent to which those assumptions were reasonable.
+
+    \textcolor{red}{In order to use the binomial distribution, it was necessary to assume that the people picked in a random sample do not have contact with each other, such that the decision to get a flu vaccine is independent; this is reasonable if the sample is selected from a large, geographically diverse population, such as the the adult population in Northeast California, for instance.} 
+    
+    \textcolor{red}{Using the binomial distribution also requires assuming that each person in a sample has an equal probability of receiving a flu vaccine. This may be less reasonable since, for example, access to flu vaccines may be different across groups of people in the United States. Someone whose workplace or university campus offers free flu vaccines may be more likely to receive a vaccine than someone who needs to make an appointment at a doctor's office to be vaccinated.}
+
+d) Consider a random sample of $n = 70$ individuals, which consists of 50 adults and 20 children. Let $Z$ represent the total number of individuals who received the flu vaccine in the sample of 70 individuals. Does $Z$ follow a binomial distribution? Explain your answer.
+
+    \textcolor{red}{No, $Z$ does not follow a binomial distribution. A binomial distribution requires a constant probability $p$ of success in all $n$ trials. Here, the sample of 70 individuals explicitly consists of 20 children and 50 adults; it is known that the probability of success differs between children and adults. This is an example of a \textit{stratified} random sample, in which subgroups are sampled randomly, then combined.}
+    
+    \textcolor{red}{Note that $Z$ would follow a binomial distribution if a simple random sample of 70 children and adults were taken, in which the number of children and adults in the sample were not fixed; under this scenario, the probability of success $p$ would be somewhere in between 0.417 and 0.593, and calculated based on the ratio of children to adults in the population.}
+
+### Problem 3.
+
+Consider a senior Statistics concentrator with a packed extracurricular schedule, taking five classes, and writing a thesis. Each time she takes an exam, she either scores very well (at least two standard deviations above the mean) or does not. Her performance on any given exam depends on whether she is operating on a reasonable amount of sleep the night before (more than 7 hours), relatively little sleep (between 4 - 7 hours, inclusive), or practically no sleep (less than 4 hours). 
+
+When she has had practically no sleep, she scores very well about 30\% of the time. When she has had relatively little sleep, she scores very well 40\% of the time. When she has had a reasonable amount of sleep, she scores very well 42\% of the time. Over the course of a semester, she has a reasonable amount of sleep 50\% of nights, and practically no sleep 30\% of nights.
+
+  a) What is her overall probability of scoring very well on an exam?
+  
+      \color{red}
+      
+      Let $W$ represent the event that the student scores very well on an exam. Let $S_2$ represent the event of having reasonable amount of sleep the night before, $S_1$ the event of having relatively little sleep, and $S_0$ the event of having practically no sleep. Calculate $P(W)$.
+
+      \begin{align*}
+    P(W) =& P(W \cap S_2) + P(W \cap S_1) + P(W \cap S_0) \\
+    =& P(W|S_2)P(S_2) + P(W|S_1)P(S_1) + P(W|S_0)P(S_0) \\
+    =& (0.42)(0.50) + (0.40)(0.20) + (0.30)(0.30) \\
+    =& 0.38
+      \end{align*}
+      
+      \color{black}
+  
+  b) What is the probability she had practically no sleep the night before an exam where she scored very well?
+    
+      \color{red}
+      
+      Calculate $P(S_0|W)$.
+
+      \[P(S_0|W) = \dfrac{P(S_0 \cap W)}{P(W)} = \dfrac{(0.30)(0.30)}{0.38} = 0.236\]
+      
+      \color{black}
+    
+  c) Suppose that one day she has three exams scheduled. What is the probability that she scores very well on exactly two of the exams, under the assumption that her performance on each exam is independent of her performance on another exam?
+  
+      \color{red}
+      
+      Let $X$ represents the number of exams she does very well on for a given day; $X \sim \text{Bin}(3, 0.38)$. Calculate $P(X = 2)$.
+
+      \begin{align*}
+      P(X = 2) =& {3 \choose 2}(0.38)^2(1 - 0.38) \\
+      =& 3(0.38)^2(1 - 0.38) \\
+      =& 0.269
+      \end{align*}
+      
+      \color{black}
+      
+```{r}
+#using R
+dbinom(2, 3, 0.38)
+```
+      
+    
+  d) What is the probability that she had practically no sleep the night prior to a day when she scored very well on exactly two out of three exams?
+  
+      \color{red}
+      
+      Calculate $P(S_0|X = 2)$.
+
+      \begin{align*}
+      P(S_0|X = 2) =& \dfrac{P(S_0, X = 2)}{P(X = 2)} \\
+      =& \dfrac{P(X = 2|S_0)P(S_0)}{P(X = 2)} \\
+      =& \dfrac{{3 \choose 2}(0.30)^2(1 - 0.30)(0.30)}{0.269} \\
+      =& 0.211
+      \end{align*}
+      
+      
+      \color{black}
+      
+```{r}
+#using R
+p.well.no.sleep = dbinom(2, 3, 0.30)
+p.well = dbinom(2, 3, 0.38)
+p.no.sleep = 0.30
+
+(p.well.no.sleep*p.no.sleep)/p.well
+```
+      
+
+### Problem 4.
+
+This is a simple exercise in computing probabilities for a Poisson random variable. Suppose that $X$ is a Poisson random variable with rate parameter $\lambda = 2$.
+
+a) By hand (i.e., without using \textsf{R}), calculate $\Pr(X = 2)$, $\Pr(X \leq 2)$, and $\Pr(X \geq 3)$.  Be sure to show your work.
+
+    \color{red}
+    
+    For a Poisson random variable with rate $\lambda$:
+	
+	  \begin{align*}
+	P(X=k) &= \frac{e^{-\lambda}\lambda^k}{k!} \\
+	P(X=2) &= \frac{e^{-2}2^2}{2!} = 0.27067 \\
+	P(X\leq 2) &= P(X=0) + P(X=1) + P(X=2) = 0.67667\\
+	&= \frac{e^{-2}2^0}{0!} + \frac{e^{-2}2^1}{1!} + \frac{e^{-2}2^2}{2!}\\
+	P(X\geq 3) &= 1-P(X <3) = 1-P(X \leq 2) \\
+	&= 1- \left( \frac{e^{-2}2^0}{0!} + \frac{e^{-2}2^1}{1!} + \frac{e^{-2}2^2}{2!}\right) = 0.32332\\
+	  \end{align*}
+    
+    \color{black}
+	
+b) Use \textsf{R} to calculate each of the 3 probabilities in part a).
+
+```{r}
+#probability X = 2
+dpois(2, 2)
+    
+#probability X less than or equal to 2
+ppois(2, 2)
+
+#probability X is greater than or equal to 3
+1 - ppois(2, 2)
+```
+
+\newpage
+
+### Problem 5.
+
+Osteosarcoma is a relatively rare type of bone cancer.  It occurs most often in young adults, age 10 - 19; it is diagnosed in approximately 8 per 1,000,000 individuals per year in that age group. In New York City (including all five boroughs), the number of young adults in this age range is approximately 1,400,000.
+
+a) What is the expected number of cases of osteosarcoma in NYC in a given year?
+	
+	  \textcolor{red}{The expected number of cases of osteosarcoma in NYC in a given year is 11.2.}
+	
+    \textcolor{red}{Let $p$ be the incidence rate; calculate $\lambda$ for the specified population size of NYC ($n$).
+	\[\lambda=np= (1.4) \left( 10^6\times\dfrac{8}{10^6} \right) =11.2\]}
+
+```{r}
+#use r as a calculator
+n = 1400000
+p = 8/1000000
+lambda=n*p
+lambda
+```
+	
+b) What is the probability that 15 or more cases will be diagnosed in a given year?
+	
+	  \textcolor{red}{Let $X$ represent the number of osteosarcoma cases diagnosed. The probability that 15 or more cases will be diagnosed in a given year is the quantity $P(X \geq 15) = 1 - P(X < 15) = 1 - P(X \leq 14) = 0.161.$}
+	  
+```{r}
+ppois(14, 11.2, lower.tail = FALSE)
+1 - ppois(14, 11.2)
+```
+	  
+c) The largest concentration of young adults in NYC is in the borough of Brooklyn, where the population in that age range is approximately 450,000.  What is the probability of 10 or more cases in Brooklyn in a given year?
+	
+    \textcolor{red}{First, calculate $\lambda_B$ given that $n=450,000$ for Brooklyn.}
+    
+```{r}
+n.brooklyn = 450000
+p = 8/1000000
+lambda.brooklyn = n.brooklyn*p
+lambda.brooklyn
+```
+
+	  \textcolor{red}{The probability of observing 10 or more cases in Brooklyn in a given year is the quantity $P(X_B\geq 10)= 1-P(X_B<10)=1-P(X_B\leq 9) = 0.004.$}
+	
+```{r}
+ppois(9, lambda.brooklyn, lower.tail = FALSE)
+1 - ppois(9, lambda.brooklyn)
+```
+	
+d) Suppose that in a given year, 10 cases of osteosarcoma were observed in NYC, with all 10 cases occurring among young adults living in Brooklyn. An official from the NYC Public Health Department claims that the probability of this event (that is, the probability of 10 or more cases being observed, and all of them occurring in Brooklyn) is what was calculated in part c). Is the official correct? Explain your answer. You may assume that your answer to part c) is correct. This question can be answered without doing any calculations. 
+
+    \color{red}
+    
+    No, he is not correct. The probability calculated in c) deals only with Brooklyn: the probability that there are 10 or more cases in Brooklyn for a single year. It does not say anything about cases in other boroughs. If we assume independence between boroughs, the probability that the official is referring to is:
+	
+	  $P(X = 0 \ \text{in other boroughs}) \times P(X \geq 10 \ \text{in Brooklyn})$.
+    
+    There is no reason to expect that $P(X = 0 \ \text{in other boroughs})$ should equal 1, so this probability is different from the one in part c).
+    
+    \color{black}
+
+e) Suppose that over five years, there was one year in which 10 or more cases of osteosarcoma were observed in Brooklyn. Is the probability of this event equal to the probability calculated in part c)? Explain your answer.
+
+    \color{red}
+    
+    No, this probability is not equal to the probability calculated in part c). Over five years, there are five opportunities for the event of 10 or more cases in Brooklyn in a single year to occur. Let $Y$ represent the event that in a single year, 10 or more cases of osteosarcoma are observed in Brooklyn. If we assume independence between years, then $Y$ follows a binomial distribution with $n = 5$ and $p$ of success as caculated in part c); $P(Y = 1) = 0.020$.
+    
+    \color{black}
+    
+```{r}
+p.success = ppois(9, lambda.brooklyn, lower.tail = FALSE)
+dbinom(1, 5, p.success)
+```
+
+\newpage
+
+### Problem 6.	
+
+Consider the standard normal distribution with mean $\mu=0$ and standard deviation $\sigma= 1$. 
+
+a) What is the probability that an outcome $z$ is greater than 2.30?
+
+    \textcolor{red}{Setting \texttt{lower.tail = FALSE} instructs \textsf{R} to calculate the probability to the right of 2.3. This is equivalent to using \texttt{1 - pnorm(2.3)}. $P(Z > 2.3) = 0.011$.}
+
+```{r}
+pnorm(2.3, lower.tail = FALSE)
+```
+	
+b) What is the probability that $z$ is less than 1.45?
+
+    \textcolor{red}{$P(Z \leq 1.45) = 0.927$.}
+
+```{r}
+pnorm(1.45)
+```
+	
+c) What is the probability that $z$ is between -1.60 and 3.10?
+	  
+	  \textcolor{red}{$P(-1.60 \leq Z \leq 3.10) = P(Z \leq 3.10) - P(Z \leq -1.60) = 0.944$.}
+	
+```{r}
+pnorm(3.10) - pnorm(-1.60)
+```	
+	
+d) What value of $z$ cuts off the upper 15\% of the distribution?
+
+    \textcolor{red}{The distribution is symmetric, so for a value $z$ with area $a$ to the right, $-z$ has the same area $a$ to the left. $P(Z \leq z) = P(Z > z) = 0.15$, for $z = 1.04$.}
+
+```{r}
+qnorm(.15) * -1
+#alternatively...
+qnorm(.85)
+#this also works
+qnorm(.15, lower.tail = FALSE)
+```
+	
+e) What value of $z$ marks off the lower 20\% of the distribution?
+  
+    \textcolor{red}{$P(Z \leq z) = 0.20$, for $z = -0.842$.}
+    
+```{r}
+qnorm(.20)
+```
+
+
+### Problem 7.
+
+The World Health Organization defines osteoporosis in young adults as a measured bone mineral density 2.5 or more standard deviations below the mean for young adults. Assume that bone mineral density follows a normal distribution in young adults. What percentage of young adults suffer from osteoporosis according to this criterion?
+
+\textcolor{red}{Find the corresponding probability for a $z$-value of -2.5, then multiply by 100; 0.62\% of young adults suffer from osteoporosis according to this criterion.}
+
+```{r}
+pnorm(-2.5) * 100
+```
+
+
+
+### Problem 8.
+
+(Based on Problem 1.136 in IPS, $6^{th}$ edition.) High blood cholesterol levels increase the risk of heart disease. Young women are generally less afflicted with high
+cholesterol than other groups. The cholesterol levels for women aged 20 to 34 years follow an approximately normal distribution with mean 185 milligrams per deciliter (mg/dl) and standard deviation 39 mg/dl.
+
+a) Cholesterol levels above 240 mg/dl demand medical attention. What percent of young women have levels above 240 mg/dl?
+
+    \textcolor{red}{This percentage is $100 \times P(X \geq 240)$, where $X \sim N(185, 39)$. 7.93\% of young women have blood cholesterol levels above 240 mg/dl.}
+    
+```{r}
+pnorm(240, 185, 39, lower.tail = FALSE)
+```
+
+	
+b) Levels above 200 mg/dl are considered borderline high. What percent of young women have blood cholesterol between 200 and 240 mg/dl?
+
+    \textcolor{red}{This percentage is $100 \times P(200 \leq X \leq 240)$, where $X \sim N(185, 39)$. $P(200 \leq X \leq 240) = P(X \leq 240) - P(X \leq 200) = 0.271$, thus 27.1\% of young women have borderline high cholesterol levels.}
+
+```{r}
+pnorm(240, 185, 39) - pnorm(200, 185, 39)
+```
+
+c) Among a random sample of 150 women in this age group, what is the probability that no more than 5 women have cholesterol levels that demand medical attention?
+
+    \textcolor{red}{Let $Y$ represent the number of young women in a sample of 150 women who have cholesterol levels above 240 mg/dl. Based on the calculation in part a), $Y \sim \text{Bin}(150, 0.0792)$. Calculate $P(Y \leq 5)$. The probability that no more than 5 women have cholesterol levels that demand medical attention among a random sample of 150 women in this age group is 0.0182.}
+    
+```{r}
+p.above.240 = pnorm(240, 185, 39, lower.tail = FALSE)
+pbinom(5, 150, p.above.240)
+```
+    
+
+### Problem 9.
+
+Hemophilia is a sex-linked bleeding disorder that slows the blood clotting process. In severe cases of hemophilia, continued bleeding occurs after minor trauma or even in the absence of injury. Hemophilia affects 1 in 5,000 male births. In the United States, there are approximately 4,000,000 births per year. Assume that there are equal numbers of males and females born each year.
+
+  a) What is the probability that at most 390 newborns in a year are born with hemophilia?
+  
+      \textcolor{red}{Assuming that there are equal numbers of males and females born each year, there are 2,000,000 male births per year in the United States; thus the rate $\lambda$ for a population of 2,000,000 is  $(1/5,000)(2,000,000) = 400$.  Since the expected value of a Poisson distribution is the same as the rate $\lambda$, the expected number of male births with hemophilia is 400. The probability of at most 390 newborn males with hemophilia is $P(X \leq 390)$, where $X$ has a Poisson distribution with rate $\lambda = 400$.  The probability that at most 390 newborns in a year are born with hemophilia is 0.320.}
+
+```{r}
+ppois(390, lambda = 400)
+```
+  
+  b) What is the probability that 425 or more newborns in a year are born with hemophilia?
+  
+      \textcolor{red}{The probability that 425 or more newborns in a year are born with hemophilia is 0.007; $P(X \geq 425) = 1 - P(X \leq 424) = 0.111$.}
+      
+```{r}
+ppois(424, lambda = 400, lower.tail = FALSE)
+1 - ppois(424, lambda = 400)
+```
+  
+  c) Consider a hypothetical country in which there are approximately 2 million births per year. If the incidence rate of hemophilia is equal to that in the US, as well as the sex ratio at birth, how many newborns are expected to have hemophilia over five years, and with what standard deviation?
+  
+      \textcolor{red}{The number of male births per year in the hypothetical country is $(1/2)(2,000,000) = 1,000,000$. If in this hypothetical country, the annual rate of hemophilia in male births is 1 per 5,000, then the expected number of male births with hemophilia in one year is $(1/5,000)(1,000,000) = 200$; in other words, the rate $\lambda$ for one year is 200. Over five years, the rate of hemophilia births is $(200)(5) = 1,000$. Since the rate $\lambda$ in a Poisson distribution is both the mean and variance, the expected number of hemophilia births over five years is 1,000 and the standard deviation is $\sqrt{1,000} = 31.62$.}
